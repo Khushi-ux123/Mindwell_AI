@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MindWell AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  <script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.27.0",
+    "recharts": "https://aistudiocdn.com/recharts@^3.3.0"
+  }
+}
+</script>
+<script>
+  // On page load or when changing themes, best to add inline in `head` to avoid FOUC
+  const theme = localStorage.getItem('theme-preference') || 'default';
+  document.documentElement.classList.add(`theme-${theme}`);
+  if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    document.documentElement.classList.add('dark')
+  } else {
+    document.documentElement.classList.remove('dark')
+  }
+</script>
+<style>
+      :root, html.theme-default {
+        --color-bg-main: #f9fafb; /* gray-50 */
+        --color-bg-card: #ffffff; /* white */
+        --color-bg-sidebar: #ffffff; /* white */
+        --color-bg-input: #f3f4f6; /* gray-200 */
+        --color-bg-hover: #f3f4f6; /* gray-100 */
+        --color-text-main: #111827; /* gray-900 */
+        --color-text-secondary: #4b5563; /* gray-600 */
+        --color-text-subtle: #6b7280; /* gray-500 */
+        --color-text-on-primary: #ffffff;
+        --color-border: #e5e7eb; /* gray-200 */
+        --color-primary: #4f46e5; /* indigo-600 */
+        --color-primary-hover: #4338ca; /* indigo-700 */
+        --color-primary-light-bg: #eef2ff; /* indigo-50 */
+        --color-primary-text-on-bg: #3730a3; /* indigo-800 */
+        --color-success-bg: #f0fdf4; /* green-50 */
+        --color-success-text: #14532d; /* green-800 */
+        --color-success-main: #22c55e; /* green-500 */
+        --color-warning-bg: #fefce8; /* yellow-50 */
+        --color-warning-text: #713f12; /* yellow-800 */
+        --color-danger-bg: #fef2f2; /* red-50 */
+        --color-danger-text: #991b1b; /* red-800 */
+        --color-danger-main: #ef4444; /* red-500 */
+        --color-info-bg: #eff6ff; /* blue-50 */
+        --color-info-text: #1e40af; /* blue-800 */
+        --color-info-main: #3b82f6; /* blue-400 */
+      }
+
+      html.dark, html.dark.theme-default {
+        --color-bg-main: #111827; /* gray-900 */
+        --color-bg-card: #1f2937; /* gray-800 */
+        --color-bg-sidebar: #111827; /* gray-900 */
+        --color-bg-input: #374151; /* gray-700 */
+        --color-bg-hover: rgba(55, 65, 81, 0.5); /* gray-700/50 */
+        --color-text-main: #f9fafb; /* gray-50 */
+        --color-text-secondary: #d1d5db; /* gray-300 */
+        --color-text-subtle: #9ca3af; /* gray-400 */
+        --color-text-on-primary: #ffffff;
+        --color-border: #374151; /* gray-700 */
+        --color-primary: #818cf8; /* indigo-400 */
+        --color-primary-hover: #6366f1; /* indigo-500 */
+        --color-primary-light-bg: rgba(79, 70, 229, 0.2); /* indigo-900/50 */
+        --color-primary-text-on-bg: #c7d2fe; /* indigo-200 */
+        --color-success-bg: rgba(34, 197, 94, 0.1);
+        --color-success-text: #6ee7b7; /* green-300 */
+        --color-success-main: #4ade80; /* green-400 */
+        --color-warning-bg: rgba(234, 179, 8, 0.1);
+        --color-warning-text: #fde047; /* yellow-300 */
+        --color-danger-bg: rgba(239, 68, 68, 0.1);
+        --color-danger-text: #fca5a5; /* red-300 */
+        --color-danger-main: #f87171; /* red-400 */
+        --color-info-bg: rgba(59, 130, 246, 0.1);
+        --color-info-text: #93c5fd; /* blue-300 */
+        --color-info-main: #60a5fa; /* blue-400 */
+      }
+      
+      html.theme-zen-garden {
+        --color-bg-main: #f0fff4;
+        --color-bg-card: #ffffff;
+        --color-bg-sidebar: #ffffff;
+        --color-bg-input: #c6f6d5;
+        --color-bg-hover: #e6fffa;
+        --color-text-main: #276749;
+        --color-text-secondary: #2f855a;
+        --color-text-subtle: #38a169;
+        --color-text-on-primary: #ffffff;
+        --color-border: #9ae6b4;
+        --color-primary: #38a169;
+        --color-primary-hover: #2f855a;
+        --color-primary-light-bg: #e6fffa;
+        --color-primary-text-on-bg: #22543d;
+      }
+
+      html.dark.theme-zen-garden {
+        --color-bg-main: #1a2e26;
+        --color-bg-card: #224033;
+        --color-bg-sidebar: #1a2e26;
+        --color-bg-input: #276749;
+        --color-bg-hover: rgba(39, 103, 73, 0.5);
+        --color-text-main: #f0fff4;
+        --color-text-secondary: #9ae6b4;
+        --color-text-subtle: #68d391;
+        --color-text-on-primary: #1a2e26;
+        --color-border: #2f855a;
+        --color-primary: #68d391;
+        --color-primary-hover: #48bb78;
+        --color-primary-light-bg: rgba(56, 161, 105, 0.2);
+        --color-primary-text-on-bg: #c6f6d5;
+      }
+
+      html.theme-ocean-waves {
+        --color-bg-main: #e6f7ff;
+        --color-bg-card: #ffffff;
+        --color-bg-sidebar: #ffffff;
+        --color-bg-input: #bee3f8;
+        --color-bg-hover: #ebf8ff;
+        --color-text-main: #2c5282;
+        --color-text-secondary: #2b6cb0;
+        --color-text-subtle: #3182ce;
+        --color-text-on-primary: #ffffff;
+        --color-border: #90cdf4;
+        --color-primary: #3182ce;
+        --color-primary-hover: #2b6cb0;
+        --color-primary-light-bg: #ebf8ff;
+        --color-primary-text-on-bg: #2a4365;
+      }
+
+      html.dark.theme-ocean-waves {
+        --color-bg-main: #1a2a47;
+        --color-bg-card: #2c3a5b;
+        --color-bg-sidebar: #1a2a47;
+        --color-bg-input: #2c5282;
+        --color-bg-hover: rgba(44, 58, 91, 0.5);
+        --color-text-main: #e6f7ff;
+        --color-text-secondary: #90cdf4;
+        --color-text-subtle: #63b3ed;
+        --color-text-on-primary: #1a2a47;
+        --color-border: #2b6cb0;
+        --color-primary: #63b3ed;
+        --color-primary-hover: #4299e1;
+        --color-primary-light-bg: rgba(66, 153, 225, 0.2);
+        --color-primary-text-on-bg: #bee3f8;
+      }
+
+      /* Component-specific styles */
+      @keyframes inhale { 0% { transform: scale(0.5); } 100% { transform: scale(1); } }
+      @keyframes exhale { 0% { transform: scale(1); } 100% { transform: scale(0.5); } }
+      .breathing-circle { background-color: var(--color-info-main); opacity: 0.7; }
+      .breathing-text { color: var(--color-info-text); }
+      .animate-inhale { animation: inhale 4000ms ease-in-out forwards; }
+      .animate-exhale { animation: exhale 4000ms ease-in-out forwards; }
+      
+      @keyframes fadeIn { 0% { opacity: 0; transform: scale(0.5); } 100% { opacity: 1; transform: scale(1); } }
+      .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+      
+      @keyframes match-glow {
+          0%, 100% { box-shadow: 0 0 0px var(--color-success-main); }
+          50% { box-shadow: 0 0 15px 3px var(--color-success-main); }
+      }
+      .animate-match-glow {
+          animation: match-glow 0.8s ease-in-out;
+      }
+      
+      @keyframes pulse-red {
+        0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+        70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+      }
+      .animate-pulse-red { animation: pulse-red 2s infinite; }
+
+      .rotate-y-180 { transform: rotateY(180deg); }
+      .user-select-none { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
+</style>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body class="bg-[--color-bg-main]">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>

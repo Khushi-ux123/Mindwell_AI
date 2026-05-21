@@ -1,0 +1,8 @@
+{
+  "name": "MindWell AI: Your Mental Health Companion",
+  "description": "A comprehensive mental health application prototype featuring AI-powered tools like mood tracking, journaling, guided meditations, and appointment booking. Built with React and powered by Gemini for intelligent insights.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
